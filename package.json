@@ -7,7 +7,7 @@
   "author": "TonePerfect <nik@toneperfect.app>",
   "homepage": "https://api.toneperfect.app",
   "bugs": {
-    "url": "https://github.com/vm542/toneperfect-mcp/issues"
+    "url": "https://github.com/toneperfect/toneperfect-mcp/issues"
   },
   "keywords": [
     "mcp",
@@ -55,6 +55,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vm542/toneperfect-mcp.git"
+    "url": "git+https://github.com/toneperfect/toneperfect-mcp.git"
   }
 }
