@@ -7,7 +7,7 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const DEFAULT_BASE_URL = 'https://api.toneperfect.app';
 export const TASKS = ['general', 'connected_speech', 'isolated_word'] as const;
 export type Task = (typeof TASKS)[number];

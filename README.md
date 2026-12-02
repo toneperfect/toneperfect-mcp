@@ -25,7 +25,7 @@ Configure your MCP client with the absolute path to the built entry point:
 }
 ```
 
-Get a key from the [dashboard](https://api.toneperfect.app/dashboard). Keep it in your client's secret configuration, never a public repository. For an npm installation, use `npx -y toneperfect-mcp@0.1.0` as the command (or configure `command: npx` with `args: ["-y", "toneperfect-mcp@0.1.0"]`). The package publisher is `niktoneperfect`.
+Get a key from the [dashboard](https://api.toneperfect.app/dashboard). Keep it in your client's secret configuration, never a public repository. For an npm installation, use `npx -y toneperfect-mcp@0.1.1` as the command (or configure `command: npx` with `args: ["-y", "toneperfect-mcp@0.1.1"]`). The package publisher is `niktoneperfect`.
 
 ## Tools
 
@@ -33,7 +33,7 @@ Get a key from the [dashboard](https://api.toneperfect.app/dashboard). Keep it i
 * `assess_pronunciation`: upload a local audio file, base64 audio, or audio downloaded from a URL, with reference text and locale. Sends that audio and reference text to TonePerfect. Only supply recordings you have permission to upload. Uses API credits.
 * `explain_result`: explain a previously returned JSON result locally. No API call or credits.
 
-Recordings must be at most 10 MB and 30 seconds. One credit is charged per started 15 seconds of assessable audio; unassessable results are not charged. New accounts currently receive 50 free credits. See [pricing](https://api.toneperfect.app/pricing/) for current terms.
+Recordings must be at most 8 MB and 120 seconds. One credit is charged per started 15 seconds of assessable audio; unassessable results are not charged. New accounts currently receive 50 free credits. See [pricing](https://api.toneperfect.app/pricing/) for current terms.
 
 The default assessment idempotency key is derived from the audio and fields: identical calls replay within the API's retention window. Set a new explicit key for an intentionally new assessment of identical input. Scores are display grades, not accuracy percentages or exam levels. Check `assessable` and the language-specific capabilities before displaying feedback.
 

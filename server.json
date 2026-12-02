@@ -3,14 +3,14 @@
   "name": "app.toneperfect/pronunciation",
   "title": "TonePerfect Pronunciation Assessment",
   "description": "Pronunciation assessment API, 10 languages: sentence, word and sound scores for read-aloud audio.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://api.toneperfect.app",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "toneperfect-mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {

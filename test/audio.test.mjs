@@ -19,7 +19,7 @@ test('oversized streaming audio is cancelled without waiting for EOF', async () 
     pull(c) { c.enqueue(new Uint8Array(1024 * 1024)); },
     cancel() { cancelled = true; },
   });
-  await assert.rejects(loadAudio({ audio_url: 'https://example.com/large.wav' }, async () => new Response(stream)), /larger than 10 MB/);
+  await assert.rejects(loadAudio({ audio_url: 'https://example.com/large.wav' }, async () => new Response(stream)), /larger than 8 MB/);
   assert.equal(cancelled, true);
 });
 

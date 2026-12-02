@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { LANGUAGES, TASKS, TonePerfectClient, TonePerfectError, VERSION } from './client.js';
 import { describeError, explainAssessment, summarizeAssessment, summarizeCapabilities } from './summarize.js';
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 8_000_000;
 
 export interface ServerOptions {
   client?: TonePerfectClient;
@@ -23,15 +23,15 @@ export async function loadAudio(args: { audio_path?: string; audio_base64?: stri
     const p = resolve(args.audio_path.replace(/^~(?=$|\/)/, homedir()));
     const info = await stat(p).catch(() => null);
     if (!info?.isFile()) throw new TonePerfectError(400, 'missing_audio', `No audio file at ${p}.`);
-    if (info.size > MAX_UPLOAD_BYTES) throw new TonePerfectError(413, 'upload_too_large', `${p} is ${info.size} bytes; the limit is 10 MB (30 s).`);
+    if (info.size > MAX_UPLOAD_BYTES) throw new TonePerfectError(413, 'upload_too_large', `${p} is ${info.size} bytes; the limit is 8 MB (120 s).`);
     return { bytes: new Uint8Array(await readFile(p)), filename: args.filename || basename(p) };
   }
   if (args.audio_base64) {
     const b64 = args.audio_base64.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
-    if (b64.length > 4 * Math.ceil(MAX_UPLOAD_BYTES / 3)) throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 10 MB.');
+    if (b64.length > 4 * Math.ceil(MAX_UPLOAD_BYTES / 3)) throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 8 MB.');
     const bytes = new Uint8Array(Buffer.from(b64, 'base64'));
     if (!bytes.length) throw new TonePerfectError(400, 'missing_audio', 'audio_base64 decoded to 0 bytes.');
-    if (bytes.length > MAX_UPLOAD_BYTES) throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 10 MB.');
+    if (bytes.length > MAX_UPLOAD_BYTES) throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 8 MB.');
     return { bytes, filename: args.filename || 'recording.wav' };
   }
   const url = new URL(args.audio_url!);
@@ -40,7 +40,7 @@ export async function loadAudio(args: { audio_path?: string; audio_base64?: stri
   if (!res.ok) throw new TonePerfectError(400, 'missing_audio', `Downloading audio_url failed: HTTP ${res.status}.`);
   if (Number(res.headers.get('content-length')) > MAX_UPLOAD_BYTES) {
     await res.body?.cancel();
-    throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 10 MB.');
+    throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 8 MB.');
   }
   const reader = res.body?.getReader();
   if (!reader) throw new TonePerfectError(400, 'missing_audio', 'Downloaded audio is empty.');
@@ -53,7 +53,7 @@ export async function loadAudio(args: { audio_path?: string; audio_base64?: stri
       size += value.byteLength;
       if (size > MAX_UPLOAD_BYTES) {
         await reader.cancel();
-        throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 10 MB.');
+        throw new TonePerfectError(413, 'upload_too_large', 'Audio is larger than 8 MB.');
       }
       chunks.push(value);
     }
@@ -73,7 +73,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     { name: 'toneperfect', title: 'TonePerfect Pronunciation Assessment', version: VERSION },
     {
       instructions:
-        'Scores a short recording (up to 30 s) of someone reading a KNOWN text: 0-100 grades for the sentence, every word and every sound, with initial/final/tone per Mandarin syllable. Scripted speech only, not free conversation. Call list_languages to see supported locales (Korean and Japanese are beta). assess_pronunciation costs 1 credit per started 15 s of assessable audio; unassessable results cost nothing. Never present an unassessable result as a zero score.',
+        'Scores a short recording (up to 120 s) of someone reading a KNOWN text: 0-100 grades for the sentence, every word and every sound, with initial/final/tone per Mandarin syllable. Scripted speech only, not free conversation. Call list_languages to see supported locales (Korean and Japanese are beta). assess_pronunciation costs 1 credit per started 15 s of assessable audio; unassessable results cost nothing. Never present an unassessable result as a zero score.',
     },
   );
 
@@ -100,7 +100,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     {
       title: 'Assess pronunciation',
       description:
-        'Score a recording of someone reading a known reference text (POST /v1/assess). Give the audio as a local file path, base64, or an http(s) URL (WAV, MP3, M4A, Ogg or WebM; 0.15-30 s; max 10 MB), plus the reference text and locale. Returns a short summary and the full JSON (sentence, word and sound scores, expected vs heard, timings, billing). Uses the API key in TONEPERFECT_API_KEY; 1 credit per started 15 s of assessable audio.',
+        'Score a recording of someone reading a known reference text (POST /v1/assess). Give the audio as a local file path, base64, or an http(s) URL (WAV, MP3, M4A, Ogg or WebM; 0.15-120 s; max 8 MB), plus the reference text and locale. Returns a short summary and the full JSON (sentence, word and sound scores, expected vs heard, timings, billing). Uses the API key in TONEPERFECT_API_KEY; 1 credit per started 15 s of assessable audio.',
       inputSchema: {
         audio_path: z.string().optional().describe('Path to a local audio file (~ is expanded).'),
         audio_base64: z.string().optional().describe('Audio bytes as base64 (a data: URL prefix is accepted).'),
